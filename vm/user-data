@@ -1,0 +1,20 @@
+#cloud-config
+hostname: walgit-1
+fqdn: walgit
+manage_etc_hosts: true
+ssh_pwauth: false
+users:
+- name: timothysmith
+  ssh_authorized_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICleZdNFW3k1z3XOkeOWM85QzCXBa6X3uyUjHk5YS05A tsontario@gmail.com
+  lock_passwd: false
+  passwd: "$6$3rkP5E1k/wqz2adr$3OBvoExiZzoh7F1lvT.QS1L4zafAiMbzx30humBMbr4iWp3YSGSTW9Ojmug1Q6s0KxvJN7Dd7/.BFuJYMaawd1"
+  groups: sudo
+  sudo: ['ALL=(ALL) NOPASSWD:ALL']
+  shell: /bin/bash
+package_update: true
+packages:
+- build-essential
+- golang-go
+- rsync
+- qemu-guest-agent
