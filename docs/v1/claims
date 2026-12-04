@@ -1,0 +1,3 @@
+Unverified claims. Each line names the plan step it blocks. Remove a line once it is verified.
+
+- [0.9] `cargo test` and `cargo build --features fault-injection` exit 0 in the guest, with rust-toolchain.toml selecting 1.95.0 there. Verified on macOS only (2026-12-04).
