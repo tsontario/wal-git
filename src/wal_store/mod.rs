@@ -1,5 +1,7 @@
 use bytes::Bytes;
 
+pub mod fake;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ETag(String);
 
