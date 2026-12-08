@@ -29,7 +29,7 @@ Working agreement: all code and all environment setup are written by hand by the
 | Dev loop | Edit and run in-process (`FakeWalStore`) tests on macOS; run MinIO and abort tests in the VM | decided |
 | Step order | Fetch (step 4) before receive-pack (step 5) | decided |
 | MinIO source | Local clone of the archived `minio/minio`, built from source at the last release tag (see step 0.6) | decided |
-| `WalStore` dispatch | Generics vs boxed futures | open, decide in step 1 |
+| `WalStore` dispatch | Generics (static dispatch). Trait methods return `impl Future<Output = …> + Send` so callers can require `Send` futures without boxing. No `dyn WalStore`. Bounds on `Self` still open. | decided in step 1 |
 | Extra crates | Added in the step that first uses them, not up front | proposed |
 
 ## Open spec issues
@@ -41,7 +41,7 @@ Each is resolved in the step named, and the spec is amended there if the finding
 | S1 | §6.1 omits the probe POST: for pushes above `http.postBuffer` (1 MiB) the client first POSTs a body of just `0000` to `git-receive-pack` and expects 200 with an empty result. From memory of `remote-curl.c` (`probe_rpc`); unverified. | 5 |
 | S2 | §11 in-process crash is weaker than `abort()` when cleanup lives in `Drop`. Push-path cleanup must be explicit, and a fault must skip it. | 10 (constrains 5 and 6) |
 | S3 | Stale `*.lock` files are unlikely to come from crashing walgit alone: the `update-ref` child should see stdin EOF and roll back its own locks. Unverified. §7.3 step 2 needs a test that plants lock files by hand. | 3 (verify), 7 (test) |
-| S4 | The `WalStore` trait in §4 is not dyn-compatible and carries no `Send` bound; axum handlers need `Send` futures. | 1 |
+| S4 | The `WalStore` trait in §4 is not dyn-compatible and carries no `Send` bound; axum handlers need `Send` futures. **Resolved in step 1:** generics, with `Send` futures declared in the trait; §4 amended. | 1 |
 | S5 | AC6 cannot be driven by stock `git push`; it needs a raw client that sends pkt-line commands plus a `git pack-objects` pack. | 10 (encoder from 5) |
 | S6 | §2 assumes MinIO is installable. Upstream archived the open-source server and removed all community binaries (see step 0.6). | 0 |
 
@@ -156,7 +156,7 @@ Pass: `virsh start`, `virsh console` shows the login prompt, SSH works, `virsh s
 
 - `WalStore` trait, `FakeWalStore`, `S3WalStore`.
 - One contract test suite, generic over the store, run against both. The S3 run is gated on environment variables.
-- The error type separates `PreconditionFailed`, transient (timeout, 5xx) and other. §6.4 branches on exactly this.
+- The error type separates `PreconditionFailed`, `UnknownOutcome` (timeout, 5xx: the write may or may not have applied) and `Failed(String)` (everything else). §6.4 branches on exactly this.
 - Define the fake's fault hooks now (forced 412, latency, apply-then-timeout). They are used in step 10.
 - Resolve S4.
 
