@@ -5,7 +5,7 @@ pub mod fake;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ETag(String);
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum StoreError {
     PreconditionFailed,
     Failed(String),
